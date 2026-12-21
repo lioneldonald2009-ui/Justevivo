@@ -26,3 +26,28 @@
 .jv-sm-cue-actions .jv-sm-button{min-height:34px;padding:6px 9px;font-size:11px}
 .jv-sm-cue textarea[hidden],.jv-sm-preview[hidden],.jv-sm-cue-actions button[hidden]{display:none!important}
 @media(max-width:650px){.jv-sm-cue{grid-template-columns:1fr}.jv-sm-cue-actions{justify-content:flex-start}}
+
+
+/* Lisibilité et adaptation mobile — styles uniquement. */
+.jv-subtitle-manager,
+.jv-subtitle-manager * { box-sizing: border-box; }
+.jv-subtitle-manager .jv-sm-head p,
+.jv-subtitle-manager .jv-sm-note,
+.jv-subtitle-manager .jv-sm-empty,
+.jv-subtitle-manager .jv-sm-track span {
+  color: #46546a;
+}
+.jv-subtitle-manager .jv-sm-limit {
+  color: #40351f;
+  background: #e8dfce;
+}
+.jv-subtitle-manager .jv-sm-status {
+  color: #26364f;
+  background: #e6ebf0;
+}
+@media (max-width: 650px) {
+  .jv-subtitle-manager { width: 100%; min-width: 0; }
+  .jv-subtitle-manager .jv-sm-head { align-items: flex-start; }
+  .jv-subtitle-manager .jv-sm-limit { white-space: normal; }
+  .jv-subtitle-manager .jv-sm-translate select { min-width: 0; max-width: 100%; }
+}

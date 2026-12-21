@@ -75,3 +75,43 @@ body.jv-device-desktop .usecase-grid{grid-template-columns:repeat(2,minmax(0,1fr
 body.jv-device-desktop .plans-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 body.jv-device-desktop .studio-section{padding:0!important}
 body.jv-device-desktop .studio-section>.section-heading{display:none!important}
+
+
+/* JUSTEVIVO polish pass — presentation only; no JS or workflow changes. */
+@media (max-width: 760px) {
+  body.jv-touch-mobile .workspace,
+  body.jv-touch-mobile .workspace-page,
+  body.jv-touch-mobile .editor-grid,
+  body.jv-touch-mobile .jv-subtitle-manager {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body.jv-touch-mobile .jv-account-bar {
+    align-items: flex-start !important;
+  }
+  body.jv-touch-mobile .jv-account-bar > div:last-child {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+  }
+  body.jv-touch-mobile .jv-account-bar button {
+    flex: 1 1 130px !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+  }
+  body.jv-touch-mobile .editor-grid,
+  body.jv-touch-mobile .jv-subtitle-manager {
+    overflow-wrap: anywhere !important;
+  }
+  body.jv-touch-mobile .jv-subtitle-manager .jv-sm-actions {
+    align-items: stretch !important;
+  }
+  body.jv-touch-mobile .jv-subtitle-manager .jv-sm-button,
+  body.jv-touch-mobile .jv-subtitle-manager .jv-sm-file {
+    max-width: 100% !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+}
+html, body { overflow-x: clip; }

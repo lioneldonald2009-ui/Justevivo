@@ -769,6 +769,19 @@
       mk('strong', { fontSize: '19px', color: '#fff' }, String(value)));
     return tile;
   }
+  async function updateCommission(id, status) {
+    try {
+      const response = await window.fetch(API_URL + '/api/referrals/admin/commissions/' + encodeURIComponent(id), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Mise à jour impossible.');
+      showToast(status === 'paid' ? 'Commission marquée comme payée.' : 'Commission approuvée.');
+      await openReferralPanel();
+    } catch (error) { showToast(error.message); }
+  }
+
   async function openReferralPanel() {
     if (!session) { openAuth('Connectez-vous pour accéder au programme partenaire JUSTEVIVO.'); return; }
     referralOverlay.style.display = 'flex';
@@ -833,8 +846,22 @@
               referralMetric('Partenaires', admin.partners.length),
               referralMetric('Inscriptions attribuées', admin.referrals.length),
               referralMetric('Commissions enregistrées', admin.commissions.length),
-              referralButton('Retour à mon tableau de bord', openReferralPanel)
+              mk('h4', { color: '#fff', margin: '18px 0 8px' }, 'Dernières commissions')
             );
+            admin.commissions.slice(0, 20).forEach(item => {
+              const line = mk('div', {
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                gap: '8px', padding: '10px 0', borderBottom: '1px solid #344052', flexWrap: 'wrap'
+              });
+              line.append(mk('span', { color: '#dbe2ec', fontSize: '12px' },
+                Number(item.commission_xof || 0).toLocaleString('fr-FR') + ' FCFA · ' + item.status));
+              const actions = mk('div', { display: 'flex', gap: '6px' });
+              if (item.status === 'pending') actions.append(referralButton('Approuver', () => updateCommission(item.id, 'approved')));
+              if (item.status === 'pending' || item.status === 'approved') actions.append(referralButton('Marquer payée', () => updateCommission(item.id, 'paid')));
+              line.append(actions);
+              referralBody.append(line);
+            });
+            referralBody.append(referralButton('Retour à mon tableau de bord', openReferralPanel));
           } catch (error) { referralBody.textContent = error.message; }
         }));
       }

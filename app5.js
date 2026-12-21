@@ -461,6 +461,7 @@
 
   async function finishLogin(d, email) {
     saveSession(toSession(d, email));
+    await claimPendingReferral();
     modal.style.display = 'none';
     document.body.style.overflow = '';
     passInput.value = '';
@@ -677,6 +678,198 @@
     }
   }
 
+
+  // ===== Parrainage & affiliation JUSTEVIVO =====
+  const referralStorageKey = 'jv_pending_referral_v1';
+  const referralQuery = new URLSearchParams(window.location.search).get('ref');
+  if (referralQuery && /^[A-Z0-9_-]{5,24}$/i.test(referralQuery)) {
+    try { localStorage.setItem(referralStorageKey, referralQuery.toUpperCase()); } catch (_) {}
+  }
+
+  async function claimPendingReferral() {
+    let code = '';
+    try { code = localStorage.getItem(referralStorageKey) || ''; } catch (_) {}
+    if (!code || !session) return;
+    try {
+      const response = await window.fetch(API_URL + '/api/referrals/claim', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+      if (response.ok || response.status === 400 || response.status === 404) {
+        try { localStorage.removeItem(referralStorageKey); } catch (_) {}
+      }
+    } catch (_) { /* conserver le code pour une prochaine connexion */ }
+  }
+
+  async function trackReferralClick() {
+    const code = referralQuery && /^[A-Z0-9_-]{5,24}$/i.test(referralQuery) ? referralQuery.toUpperCase() : '';
+    if (!code) return;
+    try {
+      await origFetch(API_URL + '/api/referrals/click', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }), keepalive: true
+      });
+    } catch (_) { /* le lien reste utilisable même si le suivi est momentanément indisponible */ }
+  }
+
+  const referralNav = mk('div', {
+    display: 'flex', alignItems: 'center', gap: '9px', padding: '10px 12px',
+    margin: '8px 0', borderRadius: '9px', cursor: 'pointer',
+    color: '#e8d9b8', background: 'rgba(196,164,108,.10)',
+    border: '1px solid rgba(196,164,108,.22)', fontWeight: '700', fontSize: '12px'
+  }, '♧  Parrainage & affiliation');
+  referralNav.setAttribute('role', 'button');
+  referralNav.tabIndex = 0;
+  referralNav.addEventListener('click', openReferralPanel);
+  referralNav.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReferralPanel(); } });
+  if (sideBottom && sideBottom.parentNode) sideBottom.parentNode.insertBefore(referralNav, sideBottom);
+
+  const referralOverlay = mk('div', {
+    position: 'fixed', inset: '0', zIndex: '10001', display: 'none',
+    alignItems: 'center', justifyContent: 'center', padding: '16px',
+    background: 'rgba(4,7,16,.82)', overflowY: 'auto'
+  });
+  const referralCard = mk('section', {
+    width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto',
+    padding: '22px', borderRadius: '18px', boxSizing: 'border-box',
+    color: '#f7f4ee', background: '#111827', border: '1px solid #344052',
+    boxShadow: '0 24px 70px rgba(0,0,0,.45)'
+  });
+  const referralTitle = mk('h2', { margin: '0 0 7px', fontSize: '21px' }, 'Parrainage & affiliation');
+  const referralIntro = mk('p', { margin: '0 0 18px', color: '#b9c1cf', lineHeight: '1.5' },
+    'Invitez des créateurs à rejoindre JUSTEVIVO et suivez vos inscriptions et commissions.');
+  const referralBody = mk('div', { minHeight: '100px' });
+  const referralClose = mk('button', {
+    marginTop: '16px', width: '100%', padding: '11px', borderRadius: '9px',
+    border: '1px solid #475569', background: 'transparent', color: '#fff',
+    fontWeight: '700', cursor: 'pointer'
+  }, 'Fermer');
+  referralClose.addEventListener('click', () => { referralOverlay.style.display = 'none'; });
+  referralOverlay.addEventListener('click', e => { if (e.target === referralOverlay) referralOverlay.style.display = 'none'; });
+  referralCard.append(referralTitle, referralIntro, referralBody, referralClose);
+  referralOverlay.appendChild(referralCard);
+  document.body.appendChild(referralOverlay);
+
+  function referralButton(label, onClick) {
+    const button = mk('button', {
+      display: 'block', width: '100%', padding: '12px 14px', margin: '10px 0',
+      border: '0', borderRadius: '9px', background: '#d6bd8b', color: '#18202c',
+      fontWeight: '800', cursor: 'pointer'
+    }, label);
+    button.type = 'button';
+    button.addEventListener('click', onClick);
+    return button;
+  }
+  function referralMetric(label, value) {
+    const tile = mk('div', {
+      padding: '13px', borderRadius: '11px', background: '#1b2638',
+      border: '1px solid #344052', minWidth: '0'
+    });
+    tile.append(mk('div', { color: '#aeb8c8', fontSize: '11px', marginBottom: '6px' }, label),
+      mk('strong', { fontSize: '19px', color: '#fff' }, String(value)));
+    return tile;
+  }
+  async function updateCommission(id, status) {
+    try {
+      const response = await window.fetch(API_URL + '/api/referrals/admin/commissions/' + encodeURIComponent(id), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Mise à jour impossible.');
+      showToast(status === 'paid' ? 'Commission marquée comme payée.' : 'Commission approuvée.');
+      await openReferralPanel();
+    } catch (error) { showToast(error.message); }
+  }
+
+  async function openReferralPanel() {
+    if (!session) { openAuth('Connectez-vous pour accéder au programme partenaire JUSTEVIVO.'); return; }
+    referralOverlay.style.display = 'flex';
+    referralBody.textContent = 'Chargement de votre espace partenaire…';
+    try {
+      const response = await window.fetch(API_URL + '/api/referrals/dashboard');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Chargement impossible.');
+      referralBody.replaceChildren();
+      if (!data.enrolled) {
+        referralBody.append(
+          mk('p', { color: '#d6dce6', lineHeight: '1.55' },
+            'Activez votre espace partenaire pour obtenir un lien personnel, suivre les inscriptions et recevoir une commission sur les abonnements payés.'),
+          referralButton('Activer mon espace partenaire', async () => {
+            referralBody.textContent = 'Activation en cours…';
+            try {
+              const result = await window.fetch(API_URL + '/api/referrals/enroll', { method: 'POST' });
+              const payload = await result.json();
+              if (!result.ok) throw new Error(payload.error || 'Activation impossible.');
+              await openReferralPanel();
+            } catch (error) { referralBody.textContent = error.message; }
+          })
+        );
+        return;
+      }
+      const code = data.partner.code;
+      const shareUrl = window.location.origin + window.location.pathname + '?ref=' + encodeURIComponent(code);
+      const metrics = mk('div', { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '9px' });
+      metrics.append(
+        referralMetric('Clics sur votre lien', data.clicks || 0),
+        referralMetric('Inscriptions', data.registrations || 0),
+        referralMetric('Abonnements convertis', data.conversions || 0),
+        referralMetric('Commission en attente', (data.commissions?.pending || 0).toLocaleString('fr-FR') + ' FCFA'),
+        referralMetric('Commission versée', (data.commissions?.paid || 0).toLocaleString('fr-FR') + ' FCFA'),
+        referralMetric('Taux de commission', (Number(data.partner.commission_rate_bps || 0) / 100) + ' %')
+      );
+      const linkBox = mk('div', {
+        marginTop: '15px', padding: '13px', borderRadius: '10px',
+        background: '#0b1220', border: '1px solid #344052', overflowWrap: 'anywhere'
+      });
+      linkBox.append(mk('small', { display: 'block', color: '#aeb8c8', marginBottom: '7px' }, 'VOTRE LIEN PERSONNEL'),
+        mk('div', { color: '#fff', fontWeight: '700', fontSize: '12px' }, shareUrl));
+      referralBody.append(metrics, linkBox,
+        referralButton('Copier mon lien', async () => {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            showToast('Lien de parrainage copié.');
+          } catch (_) { showToast('Copiez le lien affiché ci-dessus.'); }
+        }),
+        mk('p', { color: '#aeb8c8', fontSize: '11px', lineHeight: '1.5' },
+          'Les commissions sont enregistrées après confirmation d’un paiement SasPay. Les inscriptions seules ne génèrent pas de commission.')
+      );
+      if (me && me.isAdmin) {
+        referralBody.append(referralButton('Ouvrir les statistiques administrateur', async () => {
+          referralBody.textContent = 'Chargement des statistiques globales…';
+          try {
+            const result = await window.fetch(API_URL + '/api/referrals/admin');
+            const admin = await result.json();
+            if (!result.ok) throw new Error(admin.error || 'Accès refusé.');
+            referralBody.replaceChildren(
+              mk('h3', { color: '#fff' }, 'Vue administrateur'),
+              referralMetric('Partenaires', admin.partners.length),
+              referralMetric('Inscriptions attribuées', admin.referrals.length),
+              referralMetric('Commissions enregistrées', admin.commissions.length),
+              mk('h4', { color: '#fff', margin: '18px 0 8px' }, 'Dernières commissions')
+            );
+            admin.commissions.slice(0, 20).forEach(item => {
+              const line = mk('div', {
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                gap: '8px', padding: '10px 0', borderBottom: '1px solid #344052', flexWrap: 'wrap'
+              });
+              line.append(mk('span', { color: '#dbe2ec', fontSize: '12px' },
+                Number(item.commission_xof || 0).toLocaleString('fr-FR') + ' FCFA · ' + item.status));
+              const actions = mk('div', { display: 'flex', gap: '6px' });
+              if (item.status === 'pending') actions.append(referralButton('Approuver', () => updateCommission(item.id, 'approved')));
+              if (item.status === 'pending' || item.status === 'approved') actions.append(referralButton('Marquer payée', () => updateCommission(item.id, 'paid')));
+              line.append(actions);
+              referralBody.append(line);
+            });
+            referralBody.append(referralButton('Retour à mon tableau de bord', openReferralPanel));
+          } catch (error) { referralBody.textContent = error.message; }
+        }));
+      }
+    } catch (error) {
+      referralBody.textContent = error.message || 'Impossible de charger votre espace partenaire.';
+    }
+  }
+
   // ===== Ajout automatique de la connexion aux appels du serveur =====
   window.fetch = async function (input, init) {
     const url = typeof input === 'string' ? input : ((input && input.url) || '');
@@ -694,9 +887,9 @@
     const isVideoCompose = isApi && url.indexOf('/api/video/compose') > 0;
     const isVideoFinalize = isApi && url.indexOf('/api/video/finalize') > 0;
     const isCreativeBroll = isApi && url.indexOf('/api/creative/suggest-broll') > 0;
-    const isSubtitleManager = isApi && url.indexOf('/api/subtitles/') > 0;
+    const isSubtitleManager = isApi && url.indexOf('/api/subtitles/') > 0;\n    const isReferralApi = isApi && url.indexOf('/api/referrals/') > 0 && url.indexOf('/api/referrals/click') < 0;
 
-    if (!(isMe || isTranscribe || isGenerate || isTranslate || isSmartCut || isFillerCut || isRepetitionTool || isAudioEnhance || isMagicClips || isCreativeScript || isVideoCompose || isVideoFinalize || isCreativeBroll || isSubtitleManager)) return origFetch(input, init);
+    if (!(isMe || isTranscribe || isGenerate || isTranslate || isSmartCut || isFillerCut || isRepetitionTool || isAudioEnhance || isMagicClips || isCreativeScript || isVideoCompose || isVideoFinalize || isCreativeBroll || isSubtitleManager || isReferralApi)) return origFetch(input, init);
 
     if (cfgPromise) await cfgPromise;
     if (!cfg.enabled) return origFetch(input, init);
@@ -797,7 +990,7 @@
       }
 
       renderBar();
-      if (cfg.enabled && session) refreshMe();
+      if (cfg.enabled) { trackReferralClick(); if (session) { refreshMe(); claimPendingReferral(); } }
     })();
 
     return cfgPromise;

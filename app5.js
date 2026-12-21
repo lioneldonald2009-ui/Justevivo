@@ -794,13 +794,33 @@
       if (!data.enrolled) {
         referralBody.append(
           mk('p', { color: '#d6dce6', lineHeight: '1.55' },
-            'Activez votre espace partenaire pour obtenir un lien personnel, suivre les inscriptions et recevoir une commission sur les abonnements payés.'),
-          referralButton('Activer mon espace partenaire', async () => {
-            referralBody.textContent = 'Activation en cours…';
+            'Pour devenir partenaire et obtenir votre lien personnel, réglez une seule fois les frais d’activation de 2 850 FCFA. Après confirmation SasPay, votre espace partenaire sera automatiquement débloqué.'),
+          referralButton('Payer 2 850 FCFA et devenir partenaire', async () => {
+            referralBody.textContent = 'Préparation sécurisée du paiement…';
             try {
-              const result = await window.fetch(API_URL + '/api/referrals/enroll', { method: 'POST' });
+              const result = await window.fetch(API_URL + '/api/referrals/pay/create', { method: 'POST' });
               const payload = await result.json();
-              if (!result.ok) throw new Error(payload.error || 'Activation impossible.');
+              if (!result.ok) throw new Error(payload.error || 'Création du paiement impossible.');
+              if (payload.alreadyActive) { await openReferralPanel(); return; }
+              if (!payload.checkoutUrl || !payload.sessionId) throw new Error('Réponse de paiement incomplète.');
+              try { localStorage.setItem('jv_referral_payment_session', payload.sessionId); } catch (_) {}
+              window.location.href = payload.checkoutUrl;
+            } catch (error) { referralBody.textContent = error.message; }
+          }),
+          referralButton('J’ai déjà payé — vérifier mon paiement', async () => {
+            let sessionId = '';
+            try { sessionId = localStorage.getItem('jv_referral_payment_session') || ''; } catch (_) {}
+            if (!sessionId) { referralBody.textContent = 'Aucun paiement en attente sur cet appareil. Relancez le paiement si nécessaire.'; return; }
+            referralBody.textContent = 'Vérification du paiement auprès de SasPay…';
+            try {
+              const result = await window.fetch(API_URL + '/api/referrals/pay/confirm', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId })
+              });
+              const payload = await result.json();
+              if (!result.ok) throw new Error(payload.error || 'Paiement non confirmé.');
+              try { localStorage.removeItem('jv_referral_payment_session'); } catch (_) {}
+              showToast('Votre espace partenaire est activé.');
               await openReferralPanel();
             } catch (error) { referralBody.textContent = error.message; }
           })

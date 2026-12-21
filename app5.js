@@ -887,7 +887,8 @@
     const isVideoCompose = isApi && url.indexOf('/api/video/compose') > 0;
     const isVideoFinalize = isApi && url.indexOf('/api/video/finalize') > 0;
     const isCreativeBroll = isApi && url.indexOf('/api/creative/suggest-broll') > 0;
-    const isSubtitleManager = isApi && url.indexOf('/api/subtitles/') > 0;\n    const isReferralApi = isApi && url.indexOf('/api/referrals/') > 0 && url.indexOf('/api/referrals/click') < 0;
+    const isSubtitleManager = isApi && url.indexOf('/api/subtitles/') > 0;
+    const isReferralApi = isApi && url.indexOf('/api/referrals/') > 0 && url.indexOf('/api/referrals/click') < 0;
 
     if (!(isMe || isTranscribe || isGenerate || isTranslate || isSmartCut || isFillerCut || isRepetitionTool || isAudioEnhance || isMagicClips || isCreativeScript || isVideoCompose || isVideoFinalize || isCreativeBroll || isSubtitleManager || isReferralApi)) return origFetch(input, init);
 

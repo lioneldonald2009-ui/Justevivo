@@ -461,6 +461,7 @@
 
   async function finishLogin(d, email) {
     saveSession(toSession(d, email));
+    await claimPendingReferral();
     modal.style.display = 'none';
     document.body.style.overflow = '';
     passInput.value = '';
@@ -962,7 +963,7 @@
       }
 
       renderBar();
-      if (cfg.enabled && session) refreshMe();
+      if (cfg.enabled) { trackReferralClick(); if (session) { refreshMe(); claimPendingReferral(); } }
     })();
 
     return cfgPromise;

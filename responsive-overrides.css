@@ -115,3 +115,57 @@ body.jv-device-desktop .studio-section>.section-heading{display:none!important}
   }
 }
 html, body { overflow-x: clip; }
+
+
+/* JUSTEVIVO mobile readability pass — visual only; preserve all editor behavior. */
+.jv-subtitle-manager h1,
+.jv-subtitle-manager h2,
+.jv-subtitle-manager h3,
+.jv-subtitle-manager .section-title,
+.jv-subtitle-manager [class*="title"] {
+  color: #f4f1ff !important;
+  -webkit-text-fill-color: #f4f1ff !important;
+  opacity: 1 !important;
+}
+.jv-subtitle-manager p,
+.jv-subtitle-manager label,
+.jv-subtitle-manager small,
+.jv-subtitle-manager .hint,
+.jv-subtitle-manager [class*="description"] {
+  color: #c9c5d8 !important;
+  -webkit-text-fill-color: #c9c5d8 !important;
+  opacity: 1 !important;
+}
+.jv-subtitle-manager textarea,
+.jv-subtitle-manager input,
+.jv-subtitle-manager select {
+  color: #172033 !important;
+  -webkit-text-fill-color: #172033 !important;
+}
+.jv-subtitle-manager button {
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+.jv-subtitle-manager .jv-sm-button,
+.jv-subtitle-manager .jv-sm-file {
+  min-height: 44px !important;
+}
+.jv-subtitle-manager,
+.jv-subtitle-manager * {
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  body.jv-touch-mobile .jv-subtitle-manager {
+    width: 100% !important;
+    padding-inline: 0 !important;
+  }
+  body.jv-touch-mobile .jv-subtitle-manager > * {
+    max-width: 100% !important;
+  }
+}
+/* Keep the complementary subtitle-import card readable on its ivory surface. */
+.jv-subtitle-manager [class*="ocr"],
+.jv-subtitle-manager [class*="existing"],
+.jv-subtitle-manager [class*="complement"] {
+  color: #26334c;
+}

@@ -931,8 +931,10 @@
                 mk('p',{color:'#aeb8c8',fontSize:'11px',lineHeight:'1.5'},'Partenaire '+item.partner_user_id+' · '+(snap.method||'')+' · '+(snap.country_code||'')+' · '+JSON.stringify(snap.details||{})));
               if(item.status==='pending') line.append(
                 referralButton('Approuver',async()=>{const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'approved'})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Demande approuvée.');await openReferralPanel();}),
-                referralButton('Confirmer le versement effectué',async()=>{const payment_reference=window.prompt('Référence réelle du versement :','');if(!payment_reference)return;const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'paid',payment_reference})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Versement enregistré.');await openReferralPanel();}),
                 referralButton('Rejeter',async()=>{const admin_note=window.prompt('Motif du rejet :','')||'';const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'rejected',admin_note})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Demande rejetée.');await openReferralPanel();})
+              );
+              if(item.status==='approved') line.append(
+                referralButton('Confirmer le versement effectué',async()=>{const payment_reference=window.prompt('Référence réelle du versement :','');if(!payment_reference)return;const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'paid',payment_reference})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Versement enregistré.');await openReferralPanel();})
               );
               referralBody.append(line);
             });

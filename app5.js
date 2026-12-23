@@ -854,7 +854,93 @@
         mk('p', { color: '#aeb8c8', fontSize: '11px', lineHeight: '1.5' },
           'Les commissions sont enregistrées après confirmation d’un paiement SasPay. Les inscriptions seules ne génèrent pas de commission.')
       );
+      referralBody.append(referralButton('Gérer mes retraits', async () => {
+        referralBody.textContent = 'Chargement de vos retraits…';
+        try {
+          const response = await window.fetch(API_URL + '/api/referrals/payout');
+          const payout = await response.json();
+          if (!response.ok) throw new Error(payout.error || 'Chargement impossible.');
+          referralBody.replaceChildren(
+            mk('h3', { color:'#fff' }, 'Retraits de commissions'),
+            referralMetric('Solde disponible', Number(payout.available_xof || 0).toLocaleString('fr-FR') + ' FCFA'),
+            mk('p', { color:'#aeb8c8', fontSize:'12px', lineHeight:'1.5' }, 'Les retraits sont vérifiés puis versés manuellement par l’administration. Les moyens proposés dépendent de leur disponibilité dans votre pays.')
+          );
+          referralBody.append(referralButton(payout.methods?.length ? 'Modifier mon moyen de retrait' : 'Ajouter un moyen de retrait', async () => {
+            const country = (window.prompt('Code pays ISO à 2 lettres (ex. BJ, CI, SN, FR, DZ) :', payout.methods?.[0]?.country_code || 'BJ') || '').trim().toUpperCase();
+            if (!country) return;
+            const choice = (window.prompt('Moyen : mobile_money, bank_transfer ou paypal', payout.methods?.[0]?.method || 'mobile_money') || '').trim();
+            if (!['mobile_money','bank_transfer','paypal'].includes(choice)) { showToast('Moyen non reconnu.'); return; }
+            const details = {};
+            if (choice === 'mobile_money') {
+              details.phone = window.prompt('Numéro de téléphone Mobile Money :', '') || '';
+              details.operator = window.prompt('Opérateur Mobile Money :', '') || '';
+              details.account_holder = window.prompt('Nom du titulaire :', '') || '';
+            } else if (choice === 'bank_transfer') {
+              details.account_holder = window.prompt('Nom du titulaire :', '') || '';
+              details.bank_name = window.prompt('Nom de la banque :', '') || '';
+              details.iban = window.prompt('IBAN (si disponible) :', '') || '';
+              details.account_number = window.prompt('Numéro de compte (si nécessaire) :', '') || '';
+              details.swift = window.prompt('Code SWIFT (si disponible) :', '') || '';
+            } else {
+              details.email = window.prompt('Adresse e-mail PayPal :', '') || '';
+            }
+            try {
+              const saved = await window.fetch(API_URL + '/api/referrals/payout/method', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({country_code:country,method:choice,details})
+              });
+              const result = await saved.json();
+              if (!saved.ok) throw new Error(result.error || 'Enregistrement impossible.');
+              showToast('Moyen de retrait enregistré.');
+              await openReferralPanel();
+            } catch (error) { showToast(error.message); }
+          }));
+          referralBody.append(referralButton('Demander un retrait', async () => {
+            const raw = window.prompt('Montant à retirer en FCFA :', String(payout.available_xof || ''));
+            if (!raw) return;
+            const amount_xof = Number(raw.replace(/[^0-9]/g, ''));
+            try {
+              const resultResponse = await window.fetch(API_URL + '/api/referrals/payout/withdraw', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount_xof})
+              });
+              const result = await resultResponse.json();
+              if (!resultResponse.ok) throw new Error(result.error || 'Demande impossible.');
+              showToast('Demande de retrait envoyée à l’administration.');
+              await openReferralPanel();
+            } catch (error) { showToast(error.message); }
+          }));
+          referralBody.append(mk('h4', { color:'#fff', margin:'18px 0 8px' }, 'Historique des demandes'));
+          (payout.withdrawals || []).forEach(item => referralBody.append(
+            mk('p', { color:'#dbe2ec', fontSize:'12px', padding:'8px 0', borderBottom:'1px solid #344052' },
+              Number(item.amount_xof || 0).toLocaleString('fr-FR') + ' FCFA · ' + item.status + ' · ' + new Date(item.requested_at).toLocaleDateString('fr-FR'))
+          ));
+          referralBody.append(referralButton('Retour au tableau partenaire', openReferralPanel));
+        } catch (error) { referralBody.textContent = error.message || 'Chargement impossible.'; }
+      }));
       if (me && me.isAdmin) {
+        referralBody.append(referralButton('Gérer les demandes de retrait', async () => {
+          referralBody.textContent = 'Chargement des demandes…';
+          try {
+            const r = await window.fetch(API_URL + '/api/referrals/admin/withdrawals');
+            const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Chargement impossible.');
+            referralBody.replaceChildren(mk('h3',{color:'#fff'},'Demandes de retrait'));
+            (d.withdrawals || []).forEach(item => {
+              const snap = item.payout_method_snapshot || {};
+              const line = mk('div',{padding:'12px 0',borderBottom:'1px solid #344052'});
+              line.append(mk('strong',{color:'#fff'},Number(item.amount_xof||0).toLocaleString('fr-FR')+' FCFA · '+item.status),
+                mk('p',{color:'#aeb8c8',fontSize:'11px',lineHeight:'1.5'},'Partenaire '+item.partner_user_id+' · '+(snap.method||'')+' · '+(snap.country_code||'')+' · '+JSON.stringify(snap.details||{})));
+              if(item.status==='pending') line.append(
+                referralButton('Approuver',async()=>{const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'approved'})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Demande approuvée.');await openReferralPanel();}),
+                referralButton('Rejeter',async()=>{const admin_note=window.prompt('Motif du rejet :','')||'';const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'rejected',admin_note})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Demande rejetée.');await openReferralPanel();})
+              );
+              if(item.status==='approved') line.append(
+                referralButton('Confirmer le versement effectué',async()=>{const payment_reference=window.prompt('Référence réelle du versement :','');if(!payment_reference)return;const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'paid',payment_reference})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Versement enregistré.');await openReferralPanel();})
+              );
+              referralBody.append(line);
+            });
+            referralBody.append(referralButton('Retour au tableau partenaire',openReferralPanel));
+          } catch(error){referralBody.textContent=error.message||'Chargement impossible.';}
+        }));
         referralBody.append(referralButton('Ouvrir les statistiques administrateur', async () => {
           referralBody.textContent = 'Chargement des statistiques globales…';
           try {

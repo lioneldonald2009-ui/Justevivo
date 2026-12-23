@@ -918,6 +918,27 @@
         } catch (error) { referralBody.textContent = error.message || 'Chargement impossible.'; }
       }));
       if (me && me.isAdmin) {
+        referralBody.append(referralButton('Gérer les demandes de retrait', async () => {
+          referralBody.textContent = 'Chargement des demandes…';
+          try {
+            const r = await window.fetch(API_URL + '/api/referrals/admin/withdrawals');
+            const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Chargement impossible.');
+            referralBody.replaceChildren(mk('h3',{color:'#fff'},'Demandes de retrait'));
+            (d.withdrawals || []).forEach(item => {
+              const snap = item.payout_method_snapshot || {};
+              const line = mk('div',{padding:'12px 0',borderBottom:'1px solid #344052'});
+              line.append(mk('strong',{color:'#fff'},Number(item.amount_xof||0).toLocaleString('fr-FR')+' FCFA · '+item.status),
+                mk('p',{color:'#aeb8c8',fontSize:'11px',lineHeight:'1.5'},'Partenaire '+item.partner_user_id+' · '+(snap.method||'')+' · '+(snap.country_code||'')+' · '+JSON.stringify(snap.details||{})));
+              if(item.status==='pending') line.append(
+                referralButton('Approuver',async()=>{const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'approved'})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Demande approuvée.');await openReferralPanel();}),
+                referralButton('Confirmer le versement effectué',async()=>{const payment_reference=window.prompt('Référence réelle du versement :','');if(!payment_reference)return;const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'paid',payment_reference})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Versement enregistré.');await openReferralPanel();}),
+                referralButton('Rejeter',async()=>{const admin_note=window.prompt('Motif du rejet :','')||'';const x=await window.fetch(API_URL+'/api/referrals/admin/withdrawals/'+encodeURIComponent(item.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'rejected',admin_note})});const y=await x.json();if(!x.ok){showToast(y.error||'Erreur');return;}showToast('Demande rejetée.');await openReferralPanel();})
+              );
+              referralBody.append(line);
+            });
+            referralBody.append(referralButton('Retour au tableau partenaire',openReferralPanel));
+          } catch(error){referralBody.textContent=error.message||'Chargement impossible.';}
+        }));
         referralBody.append(referralButton('Ouvrir les statistiques administrateur', async () => {
           referralBody.textContent = 'Chargement des statistiques globales…';
           try {

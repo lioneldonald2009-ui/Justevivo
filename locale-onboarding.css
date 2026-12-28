@@ -1,0 +1,17 @@
+/* JUSTEVIVO — country & language welcome, aligned with the ivory/champagne design */
+#jv-locale-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:rgba(25,29,34,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#jv-locale-overlay[hidden]{display:none!important}
+.jv-locale-card{width:min(100%,510px);padding:clamp(24px,5vw,42px);border:1px solid #d9c7a5;border-radius:25px;background:linear-gradient(145deg,#fffefa,#f3eee4);color:#292d33;box-shadow:0 28px 90px #0005;font-family:inherit}
+.jv-locale-brand{display:flex;align-items:center;justify-content:center;margin:0 auto 22px}
+.jv-locale-brand img{width:190px;max-width:70%;height:auto;object-fit:contain}
+.jv-locale-kicker{text-align:center;color:#987b4c;font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.jv-locale-card h1{margin:10px 0 8px;text-align:center;font-size:clamp(25px,5vw,34px);line-height:1.12;letter-spacing:-.04em;color:#292d33}
+.jv-locale-desc{margin:0 auto 25px;max-width:370px;text-align:center;color:#77766f;font-size:14px;line-height:1.6}
+.jv-locale-field{display:block;margin:16px 0}
+.jv-locale-field span{display:block;margin:0 0 8px;font-size:13px;font-weight:750;color:#41413c}
+.jv-locale-field select{width:100%;min-height:50px;padding:0 14px;border:1px solid #d9d1c4;border-radius:12px;background:#fffefa;color:#292d33;font:inherit;font-size:15px;outline:none}
+.jv-locale-field select:focus{border-color:#b4935e;box-shadow:0 0 0 3px #b4935e25}
+#jv-locale-enter{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:24px;border:0;border-radius:13px;background:linear-gradient(135deg,#b4935e,#947448);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 9px 24px #94744835}
+#jv-locale-enter:focus-visible{outline:3px solid #292d33;outline-offset:3px}
+#jv-locale-edit{position:fixed;right:14px;bottom:14px;z-index:10000;padding:9px 13px;border:1px solid #b4935e;border-radius:999px;background:#fffefa;color:#34342f;font:600 12px inherit;box-shadow:0 5px 20px #0002;cursor:pointer}
+@media(max-width:480px){#jv-locale-overlay{padding:14px}.jv-locale-card{border-radius:20px;padding:25px 20px}.jv-locale-brand img{width:160px}}

@@ -19,9 +19,9 @@
     "desktop:dist": "npm run build:web && electron-builder --win nsis portable"
   },
   "dependencies": {
-    "@capacitor/android": "8.5.3",
-    "@capacitor/ios": "8.5.3",
-    "@capacitor/core": "8.5.3"
+    "@capacitor/android": "9.2.1",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/core": "9.2.1"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.3",

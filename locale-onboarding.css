@@ -15,3 +15,9 @@
 #jv-locale-enter:focus-visible{outline:3px solid #292d33;outline-offset:3px}
 #jv-locale-edit{position:fixed;right:14px;bottom:14px;z-index:10000;padding:9px 13px;border:1px solid #b4935e;border-radius:999px;background:#fffefa;color:#34342f;font-family:inherit;font-size:12px;font-weight:600;box-shadow:0 5px 20px #0002;cursor:pointer}
 @media(max-width:480px){#jv-locale-overlay{padding:14px}.jv-locale-card{border-radius:20px;padding:25px 20px}.jv-locale-brand img{width:160px}}
+
+/* Language switcher in the main navigation */
+#jv-locale-edit{position:static;z-index:auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 13px;border:1px solid rgba(180,147,94,.55);border-radius:999px;background:#fffefa;color:#34342f;font:inherit;font-size:12px;font-weight:800;letter-spacing:.04em;box-shadow:0 3px 12px rgba(0,0,0,.08);cursor:pointer;white-space:nowrap}
+#jv-locale-edit:hover{background:#f3eee4;border-color:#b4935e}
+#jv-locale-edit:focus-visible{outline:3px solid #b4935e;outline-offset:3px}
+@media(max-width:760px){.topbar-actions #jv-locale-edit{min-height:36px;padding:0 10px;font-size:11px}}

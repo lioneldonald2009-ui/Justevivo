@@ -34,7 +34,7 @@
     if(document.getElementById("jv-locale-overlay"))return;
     const saved=read();if(saved)apply(saved);
     const overlay=document.createElement("div");overlay.id="jv-locale-overlay";overlay.hidden=!!saved;overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","jv-locale-title");
-    overlay.innerHTML='<section class="jv-locale-card"><div class="jv-locale-brand"><img src="/icons/justevivo-wordmark.svg?v=1" alt="JUSTEVIVO"></div><div class="jv-locale-kicker" id="jv-locale-kicker"></div><h1 id="jv-locale-title"></h1><p class="jv-locale-desc" id="jv-locale-desc"></p><label class="jv-locale-field"><span id="jv-locale-country-label"></span><select id="jv-locale-country" autocomplete="country"></select></label><label class="jv-locale-field"><span id="jv-locale-language-label"></span><select id="jv-locale-language"></select></label><button id="jv-locale-enter" type="button"></button></section>';
+    overlay.innerHTML='<section class="jv-locale-card"><div class="jv-locale-brand"><img src="/icons/justevivo-monogram.svg?v=20261125-5" alt="JUSTEVIVO"></div><div class="jv-locale-kicker" id="jv-locale-kicker"></div><h1 id="jv-locale-title"></h1><p class="jv-locale-desc" id="jv-locale-desc"></p><label class="jv-locale-field"><span id="jv-locale-country-label"></span><select id="jv-locale-country" autocomplete="country"></select></label><label class="jv-locale-field"><span id="jv-locale-language-label"></span><select id="jv-locale-language"></select></label><button id="jv-locale-enter" type="button"></button></section>';
     document.body.appendChild(overlay);
     const country=overlay.querySelector("#jv-locale-country"),lang=overlay.querySelector("#jv-locale-language");
     country.innerHTML='<option value="">—</option>'+countries.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("");
@@ -46,7 +46,7 @@
     lang.addEventListener("change",paint);paint();
     overlay.querySelector("#jv-locale-enter").addEventListener("click",function(){
       const t=copy[lang.value]||copy.fr;if(!country.value){country.setCustomValidity(t.required);country.reportValidity();return}country.setCustomValidity("");
-      const p={country:country.value,language:lang.value,updatedAt:new Date().toISOString()};save(p);apply(p);overlay.hidden=true;showEdit();
+      const p={country:country.value,language:lang.value,updatedAt:new Date().toISOString()};save(p);apply(p);overlay.hidden=true;showEdit();window.location.reload();
     });
     function showEdit(){
       let edit=document.getElementById("jv-locale-edit");if(edit)return;

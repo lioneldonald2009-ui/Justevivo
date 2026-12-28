@@ -50,7 +50,7 @@
     });
     function showEdit(){
       let edit=document.getElementById("jv-locale-edit");if(edit)return;
-      edit=document.createElement("button");edit.id="jv-locale-edit";edit.type="button";edit.textContent=(copy[(read()||{}).language]||copy.fr).edit;edit.addEventListener("click",function(){const p=read()||{};country.value=p.country||"";lang.value=p.language||"fr";paint();overlay.hidden=false;country.focus()});document.body.appendChild(edit);
+      edit=document.createElement("button");edit.id="jv-locale-edit";edit.type="button";const current=read()||{};const currentLanguage=languages.find(x=>x.code===current.language)||languages[0];edit.textContent="🌐 "+currentLanguage.code.toUpperCase();edit.setAttribute("aria-label","Changer la langue");edit.title="Changer la langue";edit.addEventListener("click",function(){const p=read()||{};country.value=p.country||"";lang.value=p.language||"fr";paint();overlay.hidden=false;lang.focus()});const actions=document.querySelector(".topbar-actions");if(actions){actions.insertBefore(edit,actions.querySelector(".top-cta")||null)}else{document.body.appendChild(edit)}
     }
     if(saved)showEdit();else country.focus({preventScroll:true});
   }

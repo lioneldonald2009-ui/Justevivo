@@ -47,3 +47,22 @@ html[data-theme="dark"] .topbar .app-install-cta.is-install-ready{
   color:#fffefa!important;
   border-color:#e2cda8!important;
 }
+
+/* Keep the country/language dialog fully reachable on short screens. */
+#jv-locale-overlay{
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.jv-locale-card{
+  max-height:calc(100vh - 44px);
+  max-height:calc(100dvh - 44px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:480px){
+  #jv-locale-overlay{padding:12px;align-items:start}
+  .jv-locale-card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+}

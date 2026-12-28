@@ -13,5 +13,5 @@
 .jv-locale-field select:focus{border-color:#b4935e;box-shadow:0 0 0 3px #b4935e25}
 #jv-locale-enter{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:24px;border:0;border-radius:13px;background:linear-gradient(135deg,#b4935e,#947448);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 9px 24px #94744835}
 #jv-locale-enter:focus-visible{outline:3px solid #292d33;outline-offset:3px}
-#jv-locale-edit{position:fixed;right:14px;bottom:14px;z-index:10000;padding:9px 13px;border:1px solid #b4935e;border-radius:999px;background:#fffefa;color:#34342f;font:600 12px inherit;box-shadow:0 5px 20px #0002;cursor:pointer}
+#jv-locale-edit{position:fixed;right:14px;bottom:14px;z-index:10000;padding:9px 13px;border:1px solid #b4935e;border-radius:999px;background:#fffefa;color:#34342f;font-family:inherit;font-size:12px;font-weight:600;box-shadow:0 5px 20px #0002;cursor:pointer}
 @media(max-width:480px){#jv-locale-overlay{padding:14px}.jv-locale-card{border-radius:20px;padding:25px 20px}.jv-locale-brand img{width:160px}}

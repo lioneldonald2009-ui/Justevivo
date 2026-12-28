@@ -47,6 +47,7 @@ body.jv-studio-only main { padding-top:12px !important; }
 body.jv-studio-only .studio-section { display:block !important; margin:0 auto !important; padding-top:12px !important; }
 body.jv-studio-only .studio-section > .section-heading { display:none !important; }
 </style>
+  <link rel="stylesheet" href="locale-onboarding.css?v=1">
 </head>
 
 <body class="jv-studio-only">
@@ -313,5 +314,7 @@ body.jv-studio-only .studio-section > .section-heading { display:none !important
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(error => console.warn("JUSTEVIVO offline support unavailable:", error)));
     }
   </script>
+  <script src="locale-onboarding.js?v=2"></script>
+  <script src="locale-content.js?v=2"></script>
 </body>
 </html>

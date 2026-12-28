@@ -21,3 +21,29 @@
 #jv-locale-edit:hover{background:#f3eee4;border-color:#b4935e}
 #jv-locale-edit:focus-visible{outline:3px solid #b4935e;outline-offset:3px}
 @media(max-width:760px){.topbar-actions #jv-locale-edit{min-height:36px;padding:0 10px;font-size:11px}}
+
+/* Contraste du bouton Installer selon le thème actif — sans modifier son comportement. */
+html:not([data-theme="dark"]) .topbar .app-install-cta{
+  background:#fffefa!important;
+  color:#805a27!important;
+  border:1px solid #b4935e!important;
+  box-shadow:0 4px 14px rgba(48,39,24,.12)!important;
+}
+html:not([data-theme="dark"]) .topbar .app-install-cta:hover,
+html:not([data-theme="dark"]) .topbar .app-install-cta.is-install-ready{
+  background:#f1e9da!important;
+  color:#684719!important;
+  border-color:#947448!important;
+}
+html[data-theme="dark"] .topbar .app-install-cta{
+  background:#252a31!important;
+  color:#fffefa!important;
+  border:1px solid #d4bc92!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.28)!important;
+}
+html[data-theme="dark"] .topbar .app-install-cta:hover,
+html[data-theme="dark"] .topbar .app-install-cta.is-install-ready{
+  background:#3a414b!important;
+  color:#fffefa!important;
+  border-color:#e2cda8!important;
+}
